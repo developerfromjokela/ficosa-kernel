@@ -720,7 +720,7 @@ static int msm_pcm_capture_copy(struct snd_pcm_substream *substream,
 	struct snd_pcm_runtime *runtime = substream->runtime;
 	struct voip_drv_info *prtd = runtime->private_data;
 	unsigned long dsp_flags;
-    int size;
+	int size;
 
 	count = frames_to_bytes(runtime, frames);
 
@@ -745,8 +745,9 @@ static int msm_pcm_capture_copy(struct snd_pcm_substream *substream,
 						   buf_node->frame.len);
 			} else {
 				size = sizeof(buf_node->frame.header) +
-                       sizeof(buf_node->frame.len) +
-                       buf_node->frame.len;
+				       sizeof(buf_node->frame.len) +
+				       buf_node->frame.len;
+
 				ret = copy_to_user(buf,
 						   &buf_node->frame,
 						   size);
