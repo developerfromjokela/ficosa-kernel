@@ -19,6 +19,7 @@
 #include <linux/interrupt.h>
 #include <linux/platform_device.h>
 #include <linux/log2.h>
+#include <linux/wakelock.h>
 
 #include <linux/mfd/pm8xxx/core.h>
 #include <linux/input/pmic8xxx-pwrkey.h>
@@ -26,6 +27,7 @@
 #define PON_CNTL_1 0x1C
 #define PON_CNTL_PULL_UP BIT(7)
 #define PON_CNTL_TRIG_DELAY_MASK (0x7)
+#define WAKELOCK_TIMEOUT 2000
 
 /**
  * struct pmic8xxx_pwrkey - pmic8xxx pwrkey information
@@ -40,6 +42,7 @@ struct pmic8xxx_pwrkey {
 	int key_release_irq; 
 	bool press; 
 	struct device *dev;
+	struct wake_lock pwr_key_wakelock;
 #endif
 /* SWISTOP */
 	const struct pm8xxx_pwrkey_platform_data *pdata;
@@ -58,6 +61,12 @@ static irqreturn_t pwrkey_press_irq(int irq, void *_pwrkey)
 static irqreturn_t pwrkey_release_irq(int irq, void *_pwrkey)
 {
 	struct pmic8xxx_pwrkey *pwrkey = _pwrkey;
+    
+/* SWISTART */
+#if defined(CONFIG_SIERRA_PWRKEY)
+	wake_lock_timeout(&pwrkey->pwr_key_wakelock, msecs_to_jiffies(WAKELOCK_TIMEOUT));
+#endif
+/* SWISTOP */
 
 	input_report_key(pwrkey->pwr, KEY_POWER, 0);
 	input_sync(pwrkey->pwr);
@@ -219,6 +228,7 @@ static int __devinit pmic8xxx_pwrkey_probe(struct platform_device *pdev)
 		input_report_key(pwrkey->pwr, KEY_POWER, 1);
 		input_sync(pwrkey->pwr);
 	}
+	wake_lock_init(&pwrkey->pwr_key_wakelock, WAKE_LOCK_SUSPEND, "pm8921_pwrkey_rel_wakelock");
 #endif
 /* SWISTOP */
 
@@ -255,6 +265,13 @@ free_rel_irq:
 	free_irq(key_release_irq, pwrkey);
 free_press_irq:
 	free_irq(key_press_irq, pwrkey);
+
+/* SWISTART */
+#if defined(CONFIG_SIERRA_PWRKEY)
+	wake_lock_destroy(&pwrkey->pwr_key_wakelock);
+#endif
+/* SWISTOP */
+
 unreg_input_dev:
 	platform_set_drvdata(pdev, NULL);
 	input_unregister_device(pwr);
@@ -273,6 +290,12 @@ static int __devexit pmic8xxx_pwrkey_remove(struct platform_device *pdev)
 	int key_press_irq = platform_get_irq(pdev, 1);
 
 	device_init_wakeup(&pdev->dev, 0);
+
+/* SWISTART */
+#if defined(CONFIG_SIERRA_PWRKEY)
+	wake_lock_destroy(&pwrkey->pwr_key_wakelock);
+#endif
+/* SWISTOP */
 
 	device_remove_file(&pdev->dev, &dev_attr_debounce_us);
 	free_irq(key_press_irq, pwrkey);
