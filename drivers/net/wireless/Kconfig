@@ -268,16 +268,6 @@ config MWL8K
 	  To compile this driver as a module, choose M here: the module
 	  will be called mwl8k.  If unsure, say N.
 
-config CLD_HL_SDIO_CORE
-	tristate "Qualcomm CORE driver for QCA6174 with SDIO interface"
-	select WIRELESS_EXT
-	select WEXT_PRIV
-	select WEXT_CORE
-	select WEXT_SPY
-	select NL80211_TESTMODE
-	depends on ARCH_MSM
-	depends on MMC
-
 source "drivers/net/wireless/ath/Kconfig"
 source "drivers/net/wireless/b43/Kconfig"
 source "drivers/net/wireless/b43legacy/Kconfig"
