@@ -1218,53 +1218,65 @@ static int msm_otg_resume(struct msm_otg *motg)
 	temp &= ~ULPI_STP_CTRL;
 	writel(temp, USB_USBCMD);
 
-	/*
-	 * PHY comes out of low power mode (LPM) in case of wakeup
-	 * from asynchronous interrupt.
-	 */
-	if (!(readl_relaxed(USB_PORTSC) & PORTSC_PHCD))
-		goto skip_phy_resume;
 
 	in_device_mode = phy->otg->gadget && test_bit(ID, &motg->inputs);
-
 	bus_is_suspended = readl_relaxed(USB_PORTSC) & PORTSC_SUSP_MASK;
-
 	is_remote_wakeup = in_device_mode && bus_is_suspended;
 
-	if (is_remote_wakeup &&
-	    (atomic_read(&(motg->set_fpr_with_lpm_exit)) ||
-	     pdata->rw_during_lpm_workaround)) {
+	/*
+	* PHY comes out of low power mode (LPM) in case of wakeup
+	* from asynchronous interrupt.
+	*/
+	if (!(readl_relaxed(USB_PORTSC) & PORTSC_PHCD)){
+		pr_debug("msm_otg_resume skip phy resume\n");
+		if (is_remote_wakeup &&
+			(atomic_read(&(motg->set_fpr_with_lpm_exit)) &&
+			pdata->rw_during_lpm_workaround)) {
 		/* In some targets there is a HW issue with remote wakeup
 		 * during low-power mode. As a workaround, the FPR bit
 		 * is written simultaneously with the clearing of the
 		 * PHCD bit.
 		 */
-		writel_relaxed( (readl_relaxed(USB_PORTSC) & ~PORTSC_PHCD) | PORTSC_FPR_MASK,
-						USB_PORTSC);
-			
+		pr_debug("msm_otg_resume set PORTSC_FPR_MASK\n");
+		writel_relaxed( readl_relaxed(USB_PORTSC)| PORTSC_FPR_MASK, USB_PORTSC);
+		atomic_set(&(motg->set_fpr_with_lpm_exit), 0);
+		}
+	}else{
+		if (is_remote_wakeup &&
+			(atomic_read(&(motg->set_fpr_with_lpm_exit)) &&
+			pdata->rw_during_lpm_workaround)) {
+			/* In some targets there is a HW issue with remote wakeup
+			* during low-power mode. As a workaround, the FPR bit
+			* is written simultaneously with the clearing of the
+			* PHCD bit.
+			*/
+			pr_debug("msm_otg_resume set PORTSC_FPR_MASK\n");
+			writel_relaxed( (readl_relaxed(USB_PORTSC) & ~PORTSC_PHCD) | PORTSC_FPR_MASK,
+							USB_PORTSC);
+
 			atomic_set(&(motg->set_fpr_with_lpm_exit), 0);
-	} else {
-		writel_relaxed(readl_relaxed(USB_PORTSC) & ~PORTSC_PHCD, USB_PORTSC);
-	}
+		} else {
+			writel_relaxed(readl_relaxed(USB_PORTSC) & ~PORTSC_PHCD, USB_PORTSC);
+		}
 
-	while (cnt < PHY_RESUME_TIMEOUT_USEC) {
-		if (!(readl_relaxed(USB_PORTSC) & PORTSC_PHCD))
-			break;
-		udelay(1);
-		cnt++;
-	}
+		while (cnt < PHY_RESUME_TIMEOUT_USEC) {
+			if (!(readl_relaxed(USB_PORTSC) & PORTSC_PHCD))
+				break;
+			udelay(1);
+			cnt++;
+		}
 
-	if (cnt >= PHY_RESUME_TIMEOUT_USEC) {
-		/*
-		 * This is a fatal error. Reset the link and
-		 * PHY. USB state can not be restored. Re-insertion
-		 * of USB cable is the only way to get USB working.
-		 */
-		dev_err(phy->dev, "Unable to resume USB."
+		if (cnt >= PHY_RESUME_TIMEOUT_USEC) {
+			/*
+			* This is a fatal error. Reset the link and
+			* PHY. USB state can not be restored. Re-insertion
+			* of USB cable is the only way to get USB working.
+			*/
+			dev_err(phy->dev, "Unable to resume USB."
 				"Re-plugin the cable\n");
-		msm_otg_reset(phy);
+			msm_otg_reset(phy);
+		}
 	}
-
 skip_phy_resume:
 	if (device_may_wakeup(phy->dev)) {
 		disable_irq_wake(motg->irq);

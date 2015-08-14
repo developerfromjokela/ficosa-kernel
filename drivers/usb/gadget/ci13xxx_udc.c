@@ -2253,6 +2253,7 @@ static int _gadget_stop_activity(struct usb_gadget *gadget)
 	udc->remote_wakeup = 0;
 	udc->suspended = 0;
 	udc->configured = 0;
+	udc->rw_pending = 0;
 	spin_unlock_irqrestore(udc->lock, flags);
 
 	gadget->b_hnp_enable = 0;
