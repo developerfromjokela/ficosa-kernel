@@ -712,6 +712,9 @@ static void f_audio_complete(struct usb_ep *ep, struct usb_request *req)
 		#endif
 		#ifdef CONFIG_SIERRA_USB_COMP /*Fix USB audio sleep and hot plug issue*/
 		/* Free buffers and handle disconnect */
+		/* fall through to to free buffer and req */
+	case -ECONNRESET:
+	case -ESHUTDOWN:
 		kfree(req->buf);
 		usb_ep_free_request(ep, req);
 		#endif
@@ -1148,6 +1151,9 @@ static void f_audio_disable(struct usb_function *f)
 	struct usb_ep	*out_ep = audio->out_ep;
 	struct usb_ep	*in_ep = audio->in_ep;
 
+	#ifndef CONFIG_SIERRA_USB_COMP
+	pr_info("Disable audio");
+	#endif
 	atomic_set(&audio->online, 0);
 	usb_ep_disable(in_ep);
 	usb_ep_disable(out_ep);
@@ -1156,6 +1162,8 @@ static void f_audio_disable(struct usb_function *f)
 	#ifdef CONFIG_SIERRA_USB_COMP /*SBM 82820 - Fix USB audio sleep and hot plug issue*/
 	schedule_work(&audio->close_work);
 	#endif
+
+	return;
 }
 
 /*-------------------------------------------------------------------------*/
@@ -1299,6 +1307,9 @@ f_audio_unbind(struct usb_configuration *c, struct usb_function *f)
 {
 	struct f_audio *audio = func_to_audio(f);
 	#ifdef CONFIG_SIERRA_USB_COMP /*SBM 82820 - Fix USB audio sleep and hot plug issue*/
+	flush_work(&audio->playback_work);
+	flush_work(&audio->capture_work);
+	flush_work(&audio->close_work);
 	gaudio_cleanup();
 	#endif
 	usb_free_descriptors(f->descriptors);
@@ -1410,24 +1421,21 @@ int audio_bind_config(struct usb_configuration *c)
 	/* set up ASLA audio devices */
 	status = gaudio_setup(&audio->card);
 	if (status < 0)
-		goto add_fail;
+		goto fail;
 
 	status = usb_add_function(c, &audio->card.func);
 	if (status) {
 		pr_err("%s: Failed to add usb audio function, err = %d",
 			__func__, status);
 		#ifdef CONFIG_SIERRA_USB_COMP /*SBM 82820 - Fix USB audio sleep and hot plug issue*/
-		goto add_fail;
+		goto fail;
 		#endif
 	}
 
 	return status;
 
-add_fail:
+fail:
 	gaudio_cleanup();
-	#ifndef CONFIG_SIERRA_USB_COMP /*SBM 82820 - Fix USB audio sleep and hot plug issue*/
-	setup_fail:
-	#endif
 	kfree(audio);
 	return status;
 }
