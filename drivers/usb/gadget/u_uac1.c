@@ -716,7 +716,13 @@ static int gaudio_close_snd_dev(struct gaudio *gau)
 int gaudio_setup(struct gaudio *card)
 {
 	int	ret;
-
+	#ifdef CONFIG_SIERRA_USB_COMP /*SBM 82820 - Fix USB audio sleep and hot plug issue*/
+		if (the_card) {
+		pr_debug("snd devices already opened\n");
+		return 0;
+	}
+	pr_debug("trying to open snd devices\n");
+	#endif
 	ret = gaudio_open_snd_dev(card);
 	if (ret)
 		pr_err("Failed to open snd devices\n");
