@@ -141,6 +141,10 @@ extern struct platform_device msm_device_otg;
 #ifdef CONFIG_SIERRA_GPIO_WAKEN
 extern struct platform_device wake_n_gpio;
 #endif
+
+#ifdef CONFIG_SIERRA_GPIO_STANDBY_IND
+extern struct platform_device standby_ind;
+#endif
 /* SWISTOP */
 extern struct platform_device msm_android_usb_device;
 extern struct platform_device msm_android_usb_hsic_device;

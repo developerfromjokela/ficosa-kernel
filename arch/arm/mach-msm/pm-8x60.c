@@ -109,6 +109,14 @@ static char *msm_pm_sleep_mode_labels[MSM_PM_SLEEP_MODE_NR] = {
 		"standalone_power_collapse",
 };
 
+/* SWISTART */
+#ifdef CONFIG_SIERRA_GPIO_STANDBY_IND
+#define IDLE_STATE          0x00
+#define ACTIVE_STATE        0x01
+extern int set_standby_ind_kernel_state(uint8_t state);
+#endif
+/* SWISTOP */
+
 /*
  * Write out the attribute.
  */
@@ -972,9 +980,22 @@ static int msm_pm_enter(suspend_state_t state)
 			ret = msm_rpmrs_enter_sleep(
 				msm_pm_max_sleep_time, rs_limits, false, true);
 			if (!ret) {
+/* SWISTART */
+#ifdef CONFIG_SIERRA_GPIO_STANDBY_IND
+				int collapsed;
+				set_standby_ind_kernel_state(IDLE_STATE);
+				collapsed = msm_pm_power_collapse(false);
+#else
 				int collapsed = msm_pm_power_collapse(false);
+#endif
+/* SWISTOP */
 				msm_rpmrs_exit_sleep(rs_limits, false, true,
 						collapsed);
+/* SWISTART */
+#ifdef CONFIG_SIERRA_GPIO_STANDBY_IND
+				set_standby_ind_kernel_state(ACTIVE_STATE);
+#endif
+/* SWISTOP */
 			}
 		} else {
 			pr_err("%s: cannot find the lowest power limit\n",

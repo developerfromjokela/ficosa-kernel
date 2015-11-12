@@ -2670,6 +2670,15 @@ config SIERRA_PANIC_TIMEOUT
 	   value is approximate since normal timers can't be used (kernel
 	   just panicked).
 
+config SIERRA_GPIO_STANDBY_IND
+	depends on ARCH_MSM9615 && SIERRA_PLATFORM_FEATURES
+	tristate "Sierra standby indication pin support"
+	default y
+	help
+	  Support for module standby indication funcionality. EXT_GPIO6 will be asserted
+          to indicate module state, such as GPS fixing, OoS, Airplame mode and so on.
+          If unsure, say Y here.
+
 #SWISTOP
 
 config MSM_CACHE_DUMP_ON_PANIC

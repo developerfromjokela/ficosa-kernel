@@ -987,12 +987,24 @@ static struct class_attribute gpio_class_attrs[] = {
 	__ATTR_NULL,
 };
 
+#ifdef CONFIG_SIERRA_GPIO_STANDBY_IND
+struct class gpio_class = {
+	.name =		"gpio",
+	.owner =	THIS_MODULE,
+
+	.class_attrs =	gpio_class_attrs,
+};
+EXPORT_SYMBOL(gpio_class);
+  
+#else
+
 static struct class gpio_class = {
 	.name =		"gpio",
 	.owner =	THIS_MODULE,
 
 	.class_attrs =	gpio_class_attrs,
 };
+#endif
 
 
 /**

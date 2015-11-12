@@ -173,6 +173,13 @@ struct platform_device wake_n_gpio = {
 };
 #endif
 
+#ifdef CONFIG_SIERRA_GPIO_STANDBY_IND
+struct platform_device standby_ind = {
+	.name		= "standby_ind",
+	.id		= -1,
+};
+#endif
+
 #ifdef CONFIG_SIERRA_HSUSB_RESUME
 #define MSM_HSUSB_RESUME_GPIO	82
 #else
