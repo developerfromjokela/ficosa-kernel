@@ -402,6 +402,14 @@ static struct map_desc msm9615_io_desc[] __initdata = {
 		.length =   MSM_SHARED_RAM_SIZE,
 		.type =     MT_DEVICE,
 	},
+#ifdef CONFIG_MSM_SWI_QEMU
+	{
+		.virtual =  (unsigned long) CONFIG_MSM_DEBUG_UART_BASE,
+		.pfn	 =  __phys_to_pfn(CONFIG_MSM_DEBUG_UART_PHYS),
+		.length =   SZ_4K,
+		.type =     MT_DEVICE,
+	},
+#endif /* CONFIG_MSM_SWI_QEMU */
 	MSM_CHIP_DEVICE(QFPROM, MSM9615),
 };
 

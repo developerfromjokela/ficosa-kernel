@@ -1036,7 +1036,9 @@ static int __init msm_rpmrs_init(void)
 	struct msm_rpm_iv_pair req;
 	int rc;
 
+#ifndef CONFIG_MSM_SWI_QEMU
 	BUG_ON(!msm_rpmrs_levels);
+#endif /* CONFIG_MSM_SWI_QEMU */
 
 	if (cpu_is_msm8x60()) {
 		req.id = msm_rpmrs_l2_cache.rs[0].id;

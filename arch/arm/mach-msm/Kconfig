@@ -311,6 +311,9 @@ config ARCH_MSM9615
 	select FIQ
 	select HAVE_CLK_PREPARE
 
+config MSM_SWI_QEMU
+	bool "MSM_SWI_QEMU"
+
 config ARCH_MSM8625
 	bool "MSM8625"
 	select ARCH_MSM_CORTEX_A5
@@ -978,6 +981,13 @@ config MSM_DEBUG_UART_PHYS
 	default 0x94100000 if ARCH_FSM9XXX && DEBUG_MSM_UART2
 	default 0xA9C00000 if (ARCH_MSM7X27 || ARCH_QSD8X50) && DEBUG_MSM_UART3
 	default 0xACC00000 if ARCH_MSM7X30 && DEBUG_MSM_UART3
+	# SierraWireless QEMU for msm9x15 specific stuff
+	default 0x16440000 if ARCH_MSM9615 && MSM_SWI_QEMU
+
+# SierraWireless QEMU for msm9x15 specific stuff
+config MSM_DEBUG_UART_BASE
+	hex
+	default 0xD00D4000 if ARCH_MSM9615 && MSM_SWI_QEMU
 
 choice
 	prompt "Debug UART"

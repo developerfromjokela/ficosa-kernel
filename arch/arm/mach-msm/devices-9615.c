@@ -40,6 +40,10 @@
 #include "msm_watchdog.h"
 #include "rpm_stats.h"
 #include "rpm_log.h"
+#ifdef CONFIG_MSM_SWI_QEMU
+#include <asm/mach/flash.h>
+#include <linux/mtd/physmap.h>
+#endif /* CONFIG_MSM_SWI_QEMU */
 
 /* Address of GSBI blocks */
 #define MSM_GSBI1_PHYS          0x16000000
@@ -908,6 +912,7 @@ struct platform_device msm_device_sps = {
 };
 
 #define MSM_NAND_PHYS		0x1B400000
+#ifndef CONFIG_MSM_SWI_QEMU
 static struct resource resources_nand[] = {
 	[0] = {
 		.name   = "msm_nand_dmac",
@@ -929,6 +934,57 @@ struct platform_device msm_device_nand = {
 	.num_resources	= ARRAY_SIZE(resources_nand),
 	.resource	= resources_nand,
 };
+#else /* CONFIG_MSM_SWI_QEMU */
+#ifdef CONFIG_MTD /* CONFIG_MSM_SWI_QEMU */
+static struct resource resources_nand[] = {
+	[0] = {
+		.name   = "msm_nand_phys",
+		.start  = MSM_NAND_PHYS,
+		.end    = MSM_NAND_PHYS + 256*1024*1024,
+		.flags  = IORESOURCE_MEM,
+	},
+};
+
+static struct mtd_partition ykem_flash_partitions[] = {
+        {
+                .name   =       "rootfs",
+                .size   =       0x4000000,
+                .offset =       0x0000000,
+        },
+        {
+                .name   =       "user0",
+                .size   =       0x2000000,
+                .offset =       0x4000000,
+        },
+        {
+                .name   =       "user1",
+                .size   =       0x9400000,
+                .offset =       0x6000000,
+        },
+        {
+                .name   =       "user2",
+                .size   =       0x0500000,
+                .offset =       0xF400000,
+        },
+};
+
+struct physmap_flash_data msm_nand_data = {
+        .width          =       2,
+        .parts          =       ykem_flash_partitions,
+        .nr_parts       =       ARRAY_SIZE(ykem_flash_partitions),
+};
+
+struct platform_device msm_device_nand = {
+        .name           =       "physmap-flash",
+	.id		= -1,
+	.num_resources	= ARRAY_SIZE(resources_nand),
+	.resource	= resources_nand,
+	.dev		= {
+		.platform_data	= &msm_nand_data,
+	},
+};
+#endif
+#endif /* CONFIG_MSM_SWI_QEMU */
 
 struct platform_device msm_device_smd = {
 	.name		= "msm_smd",
@@ -1230,6 +1286,7 @@ static int __init l2x0_cache_init(void)
 static int __init l2x0_cache_init(void){ return 0; }
 #endif
 
+#ifndef CONFIG_MSM_SWI_QEMU
 struct msm_rpm_platform_data msm9615_rpm_data __initdata = {
 	.reg_base_addrs = {
 		[MSM_RPM_PAGE_STATUS] = MSM_RPM_BASE,
@@ -1375,6 +1432,8 @@ struct platform_device msm9615_rpm_device = {
 	.id     = -1,
 };
 
+#endif /* CONFIG_MSM_SWI_QEMU */
+
 static uint16_t msm_mpm_irqs_m2a[MSM_MPM_NR_MPM_IRQS] __initdata = {
 	[4] = MSM_GPIO_TO_INT(30),
 	[5] = MSM_GPIO_TO_INT(59),
@@ -1448,6 +1507,7 @@ struct msm_mpm_device_data msm9615_mpm_dev_data __initdata = {
 	.mpm_ipc_irq = RPM_APCC_CPU0_GP_MEDIUM_IRQ,
 };
 
+#ifndef CONFIG_MSM_SWI_QEMU
 static uint8_t spm_wfi_cmd_sequence[] __initdata = {
 	0x00, 0x03, 0x00, 0x0f,
 };
@@ -1595,6 +1655,7 @@ uint32_t __init msm9615_rpm_get_swfi_latency(void)
 	}
 	return 0;
 }
+#endif /* CONFIG_MSM_SWI_QEMU */
 
 struct android_usb_platform_data msm_android_usb_pdata = {
 	.usb_core_id = 0,
@@ -1625,9 +1686,11 @@ struct platform_device msm_android_usb_hsic_device = {
 
 void __init msm9615_device_init(void)
 {
+#ifndef CONFIG_MSM_SWI_QEMU
 	msm_spm_init(msm_spm_data, ARRAY_SIZE(msm_spm_data));
 	BUG_ON(msm_rpm_init(&msm9615_rpm_data));
 	BUG_ON(msm_rpmrs_levels_init(&msm_rpmrs_data));
+#endif /* CONFIG_MSM_SWI_QEMU */
 }
 
 #define MSM_SHARED_RAM_PHYS 0x40000000

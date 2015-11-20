@@ -22,6 +22,7 @@ static DEFINE_SPINLOCK(rpm_clock_lock);
 
 static int rpm_clk_enable(struct clk *clk)
 {
+#ifndef CONFIG_MSM_SWI_QEMU
 	unsigned long flags;
 	struct rpm_clk *r = to_rpm_clk(clk);
 	struct msm_rpm_iv_pair iv = { .id = r->rpm_clk_id };
@@ -68,11 +69,15 @@ out:
 
 	spin_unlock_irqrestore(&rpm_clock_lock, flags);
 
+#else /* CONFIG_MSM_SWI_QEMU */
+	int rc=0;
+#endif /* CONFIG_MSM_SWI_QEMU */
 	return rc;
 }
 
 static void rpm_clk_disable(struct clk *clk)
 {
+#ifndef CONFIG_MSM_SWI_QEMU
 	unsigned long flags;
 	struct rpm_clk *r = to_rpm_clk(clk);
 
@@ -101,12 +106,12 @@ static void rpm_clk_disable(struct clk *clk)
 	r->enabled = false;
 out:
 	spin_unlock_irqrestore(&rpm_clock_lock, flags);
-
-	return;
+#endif /* CONFIG_MSM_SWI_QEMU */
 }
 
 static int rpm_clk_set_rate(struct clk *clk, unsigned long rate)
 {
+#ifndef CONFIG_MSM_SWI_QEMU
 	unsigned long flags;
 	struct rpm_clk *r = to_rpm_clk(clk);
 	unsigned long this_khz, this_sleep_khz;
@@ -155,12 +160,16 @@ static int rpm_clk_set_rate(struct clk *clk, unsigned long rate)
 
 out:
 	spin_unlock_irqrestore(&rpm_clock_lock, flags);
+#else /* CONFIG_MSM_SWI_QEMU */
+	int rc=0;
+#endif /* CONFIG_MSM_SWI_QEMU */
 
 	return rc;
 }
 
 static unsigned long rpm_clk_get_rate(struct clk *clk)
 {
+#ifndef CONFIG_MSM_SWI_QEMU
 	struct rpm_clk *r = to_rpm_clk(clk);
 	struct msm_rpm_iv_pair iv = { r->rpm_status_id };
 	int rc;
@@ -169,11 +178,20 @@ static unsigned long rpm_clk_get_rate(struct clk *clk)
 	if (rc < 0)
 		return rc;
 	return iv.value * 1000;
+#else /* CONFIG_MSM_SWI_QEMU */
+	/* In QEMU msm9x15, we assume that iv.value is 1 */
+	return 1000;
+#endif /* CONFIG_MSM_SWI_QEMU */
 }
 
 static int rpm_clk_is_enabled(struct clk *clk)
 {
+#ifndef CONFIG_MSM_SWI_QEMU
 	return !!(rpm_clk_get_rate(clk));
+#else /* CONFIG_MSM_SWI_QEMU */
+	/* In QEMU msm9x15, we assume that the RPM clock is always enabled, ckl rate != 0 */
+	return 1; /* !!(value) */
+#endif /* CONFIG_MSM_SWI_QEMU */
 }
 
 static long rpm_clk_round_rate(struct clk *clk, unsigned long rate)
@@ -189,6 +207,7 @@ static bool rpm_clk_is_local(struct clk *clk)
 
 static enum handoff rpm_clk_handoff(struct clk *clk)
 {
+#ifndef CONFIG_MSM_SWI_QEMU
 	struct rpm_clk *r = to_rpm_clk(clk);
 	struct msm_rpm_iv_pair iv = { r->rpm_status_id };
 	int rc;
@@ -210,6 +229,7 @@ static enum handoff rpm_clk_handoff(struct clk *clk)
 		clk->rate = iv.value * 1000;
 	}
 
+#endif /* CONFIG_MSM_SWI_QEMU */
 	return HANDOFF_ENABLED_CLK;
 }
 

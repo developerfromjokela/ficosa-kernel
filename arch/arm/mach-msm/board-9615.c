@@ -64,6 +64,9 @@
 #include <linux/usb/gadget.h>
 #include "ci13xxx_udc.h"
 #include <asm/mach/flash.h>
+#ifdef CONFIG_MSM_SWI_QEMU
+#include <linux/smsc911x.h>
+#endif /* CONFIG_MSM_SWI_QEMU */
 
 #ifdef CONFIG_SIERRA_VDDMIN
 #include <mach/rpm-regulator.h>
@@ -1249,9 +1252,38 @@ static struct platform_device msm_tsens_device = {
 	.id = -1,
 };
 
+#ifdef CONFIG_MSM_SWI_QEMU
+static struct resource smc91x_resources[] = {
+	[0] = {
+		.start		= 0x14000000,
+		.end		= 0x14000000 + SZ_64K - 1,
+		.flags		= IORESOURCE_MEM,
+	},
+	[1] = {
+		.start		= 187,
+		.end		= 187,
+		.flags		= IORESOURCE_IRQ,
+	},
+};
+
+static struct platform_device smc91x_device = {
+	.name		= "smc91x",
+	.id		= 0,
+	.num_resources	= ARRAY_SIZE(smc91x_resources),
+	.resource	= smc91x_resources,
+};
+#endif /* CONFIG_MSM_SWI_QEMU */
+
 static struct platform_device *common_devices[] = {
 	&msm9615_device_dmov,
 	&msm_device_smd,
+#ifdef CONFIG_MSM_SWI_QEMU
+#ifdef CONFIG_SIERRA_GSBI5_UART
+	&swi_msm9615_device_uart_gsbi5,
+#endif
+	&msm_device_nand,
+	&smc91x_device,
+#else /* CONFIG_MSM_SWI_QEMU */
 #ifdef CONFIG_LTC4088_CHARGER
 	&msm_device_charger,
 #endif
@@ -1369,6 +1401,7 @@ static struct platform_device *common_devices[] = {
 	&msm9615_rpm_log_device,
 	&msm9615_rpm_stat_device,
 	&msm_tsens_device,
+#endif /* CONFIG_MSM_SWI_QEMU */
 };
 
 static void __init msm9615_i2c_init(void)
@@ -1432,6 +1465,7 @@ static void __init msm9615_reserve(void)
 #endif
 }
 
+#ifndef CONFIG_MSM_SWI_QEMU
 #define MSM_BUS_CPSS_TO_DDR_VOTE_VECTOR(num, _ib) \
 static struct msm_bus_vectors cpss_to_ddr_perf_vectors_##num[] = { \
 	{ \
@@ -1474,6 +1508,7 @@ static void __init msm9615_init_nand(void)
 	msm_device_nand.dev.platform_data =
 					&msm_nand_data;
 }
+#endif /* CONFIG_MSM_SWI_QEMU */
 
 static void __init msm9615_common_init(void)
 {
@@ -1483,6 +1518,11 @@ static void __init msm9615_common_init(void)
 				msm_android_usb_hsic_device.dev.platform_data;
 
 	msm9615_device_init();
+
+#ifdef CONFIG_MSM_SWI_QEMU
+	msm_clock_init(&msm9615_clock_init_data);
+	platform_add_devices(common_devices, ARRAY_SIZE(common_devices));
+#else /* CONFIG_MSM_SWI_QEMU */
 	msm9615_init_gpiomux();
 	msm9615_i2c_init();
 	regulator_suppress_info_printing();
@@ -1532,6 +1572,7 @@ static void __init msm9615_common_init(void)
 	msm_pm_boot_pdata.p_addr = allocate_contiguous_ebi_nomap(SZ_8, SZ_64K);
 	BUG_ON(msm_pm_boot_init(&msm_pm_boot_pdata));
 	msm_tsens_early_init(&msm_tsens_pdata);
+#endif /* CONFIG_MSM_SWI_QEMU */
 }
 
 static void __init msm9615_cdp_init(void)
@@ -1555,6 +1596,7 @@ static void __init mdm9615_allocate_memory_regions(void)
 #endif
 
 #ifdef CONFIG_SIERRA
+#ifndef CONFIG_MSM_SWI_QEMU
 
 /* Toggle LowPower_RESET pin. This method will set it up, toggling will happen
    in timer callback. */
@@ -1651,6 +1693,7 @@ void gpio_cf3_low_power_reset_timer_callback(unsigned long state)
 		}
 	}
 }
+#endif /* CONFIG_MSM_SWI_QEMU */
 #else
 
 /* Mainline code will be much cleaner this way. */
