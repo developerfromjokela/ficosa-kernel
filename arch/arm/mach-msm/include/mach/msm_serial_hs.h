@@ -25,12 +25,7 @@
  * @rx_to_inject : Character to be inserted on wakeup
  * @config_gpio : Pass number of GPIOs to configure
        (2 for 2-wire UART, 4 for 4-wire UART)
- * @userid : User-defined number to be used to enumerate device as tty<userid>
- * @uart_tx_gpio: GPIO number for UART Tx Line.
- * @uart_rx_gpio: GPIO number for UART Rx Line.
- * @uart_cts_gpio: GPIO number for UART CTS Line.
- * @uart_rfr_gpio: GPIO number for UART RFR Line.
- * @userid: Number to be used as ttyHS<userid> instead of ttyHS<id>
+ * @userid : User-defined number to be used to enumerate device as ttyHS<userid>
 */
 struct msm_serial_hs_platform_data {
 	int wakeup_irq;  /* wakeup irq */
@@ -38,13 +33,7 @@ struct msm_serial_hs_platform_data {
 	unsigned char inject_rx_on_wakeup;
 	char rx_to_inject;
 	int (*gpio_config)(int);
-    unsigned config_gpio;
-    int uart_tx_gpio;
-    int uart_rx_gpio;
-    int uart_cts_gpio;
-    int uart_rfr_gpio;
-    int userid;
-    int uartdm_rx_buf_size;
+	int userid;
 };
 
 unsigned int msm_hs_tx_empty(struct uart_port *uport);
