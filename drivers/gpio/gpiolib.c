@@ -2290,13 +2290,27 @@ static void gpiolib_dbg_show(struct seq_file *s, struct gpio_chip *chip)
 	struct gpio_desc	*gdesc = &gpio_desc[gpio];
 	int			is_out;
 
-	for (i = 0; i < chip->ngpio; i++, gpio++, gdesc++) {
-		if (!test_bit(FLAG_REQUESTED, &gdesc->flags))
-			continue;
+#ifdef CONFIG_SIERRA_EXT_GPIO
+	char 			*gpioname;
+#endif
 
+	for (i = 0; i < chip->ngpio; i++, gpio++, gdesc++) {
+#ifdef CONFIG_SIERRA_EXT_GPIO
+		if (!test_bit(FLAG_EXPORT, &gdesc->flags) ||
+			(NULL == (gpioname = gpio_map_num_to_name(gpio,
+				(test_bit(FLAG_USE_ALIAS_IONAME, &gdesc->flags))))))
+#else
+		if (!test_bit(FLAG_REQUESTED, &gdesc->flags))
+#endif
+			continue;
 		is_out = test_bit(FLAG_IS_OUT, &gdesc->flags);
-		seq_printf(s, " gpio-%-3d (%-20.20s) %s %s",
-			gpio, gdesc->label,
+#ifdef CONFIG_SIERRA_EXT_GPIO
+		seq_printf(s, " gpio-%-3s", gpioname);
+#else
+		seq_printf(s, " gpio-%-3d", gpio);
+#endif /* CONFIG_SIERRA_EXT_GPIO */
+		seq_printf(s, " (%-20.20s) %s %s",
+			gdesc->label,
 			is_out ? "out" : "in ",
 			chip->get
 				? (chip->get(chip, i) ? "hi" : "lo")
