@@ -4902,7 +4902,6 @@ static int __init mdm9615_audio_init(void)
 		case BSAR7554RD:
 		case BSAR7552RD:
 		case BSWP75XX:
-		case BSWP7500:
 		case BSWP7502:
 		case BSWP7504:
 		case BSWP7504G:
@@ -4943,9 +4942,6 @@ static int __init mdm9615_audio_init(void)
 			snd_soc_card_mdm9615.num_links = ARRAY_SIZE(mdm9615_dai_ar7);
 		break;
 
-		case BSWP7100_NEW:
-		case BSWP7102_NEW:
-		case BSWP7104_NEW:
 		case BSAR7556    :
 		case BSAR7556_LARGER_MEMORY:
 			pr_info("%s - WP7 and AR7556,AR7556M configuration", __func__);
@@ -4954,7 +4950,6 @@ static int __init mdm9615_audio_init(void)
 		break;
 
 		case BSMC7304:
-		case BSMC7802:
 		case BSMC7350:
 		case BSMC7350L:
 			pr_info("%s - MC7 configuration", __func__);
