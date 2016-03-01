@@ -526,8 +526,12 @@ int __init msm9615_init_gpiomux(void)
 	msm_gpiomux_install(msm9615_ps_hold_config,
 			ARRAY_SIZE(msm9615_ps_hold_config));
 
-	msm_gpiomux_install(sd_card_det_config,
-			ARRAY_SIZE(sd_card_det_config));
+#ifdef CONFIG_SIERRA_EXT_GPIO
+	if(bssupport(BSFEATURE_AR) == false)
+#endif
+		msm_gpiomux_install(sd_card_det_config,
+				ARRAY_SIZE(sd_card_det_config));
+
 #ifdef CONFIG_SIERRA_WIFI_SDCC2
 	msm_gpiomux_install(msm9615_sdcc2_configs,
 			ARRAY_SIZE(msm9615_sdcc2_configs));
