@@ -1,0 +1,8 @@
+define KMACHINE swi-qemu
+define KTYPE preempt-rt
+define KARCH arm
+
+include ktypes/preempt-rt
+branch swi-mdm9x15
+
+include swi-qemu.scc
