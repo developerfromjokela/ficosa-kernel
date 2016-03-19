@@ -342,9 +342,169 @@ msm_pm8018_regulator_pdata[] __devinitdata = {
 };
 
 static struct rpm_regulator_init_data
-msm_rpm_regulator_init_data[] __devinitdata = {
+msm_rpm_regulator_init_data_100mv[] __devinitdata = {
 	/*	 ID    a_on pd ss min_uV   max_uV  supply sys_uA  freq */
 	RPM_SMPS(S1,     0, 1, 1,  500000, 1250000, NULL, 100000, 1p60),
+	RPM_SMPS(S2,     0, 1, 0, 1225000, 1300000, NULL, 0,	  1p60),
+	RPM_SMPS(S3,     1, 1, 0, 1800000, 1800000, NULL, 100000, 1p60),
+	RPM_SMPS(S4,     0, 1, 0, 2100000, 2200000, NULL, 0,	  1p60),
+	RPM_SMPS(S5,     1, 1, 0, 1350000, 1350000, NULL, 100000, 1p60),
+
+	/*	 ID    a_on pd ss min_uV   max_uV  supply  sys_uA init_ip */
+	RPM_LDO(L2,      1, 1, 0, 1800000, 1800000, NULL,      0, 10000),
+	RPM_LDO(L3,      1, 1, 0, 1800000, 1800000, NULL,      0, 0),
+
+#if defined(CONFIG_SIERRA_VDDMIN)
+	/* Increase the VREG_L4 from 3.075V to 3.3V */
+	RPM_LDO(L4,      0, 1, 0, 3300000, 3300000, NULL,      0, 0),
+#else
+	RPM_LDO(L4,      0, 1, 0, 3075000, 3075000, NULL,      0, 0),
+#endif
+
+	RPM_LDO(L5,      0, 1, 0, 2850000, 2850000, NULL,      0, 0),
+
+	RPM_LDO(L6,      0, 1, 0, 1800000, 2850000, NULL,      0, 0),
+	RPM_LDO(L7,      0, 1, 0, 1850000, 1900000, "8018_s4", 0, 0),
+	RPM_LDO(L8,      0, 1, 0, 1200000, 1200000, "8018_s3", 0, 0),
+	RPM_LDO(L9,      0, 1, 1,  750000, 1250000, "8018_s5", 10000, 10000),
+	RPM_LDO(L10,     0, 1, 0, 1150000, 1150000, "8018_s5", 0, 0),
+	RPM_LDO(L11,     0, 1, 0, 1150000, 1150000, "8018_s5", 0, 0),
+	RPM_LDO(L12,     0, 1, 0, 1150000, 1150000, "8018_s5", 0, 0),
+	RPM_LDO(L13,     0, 1, 0, 1850000, 2950000, NULL,      0, 0),
+	RPM_LDO(L14,     0, 1, 0, 2850000, 2850000, NULL,      0, 0),
+
+	/*	ID    a_on pd ss		    supply */
+	RPM_VS(LVS1,    0, 1, 0,		    "8018_s3"),
+
+	/*	   ID            a_on ss min_corner  max_corner  supply */
+	RPM_CORNER(VDD_DIG_CORNER, 0, 1, RPM_VREG_CORNER_NONE,
+		RPM_VREG_CORNER_HIGH, NULL),
+};
+
+static struct rpm_regulator_init_data
+msm_rpm_regulator_init_data_75mv[] __devinitdata = {
+	/*	 ID    a_on pd ss min_uV   max_uV  supply sys_uA  freq */
+	RPM_SMPS(S1,     0, 1, 1,  500000, 1225000, NULL, 100000, 1p60),
+	RPM_SMPS(S2,     0, 1, 0, 1225000, 1300000, NULL, 0,	  1p60),
+	RPM_SMPS(S3,     1, 1, 0, 1800000, 1800000, NULL, 100000, 1p60),
+	RPM_SMPS(S4,     0, 1, 0, 2100000, 2200000, NULL, 0,	  1p60),
+	RPM_SMPS(S5,     1, 1, 0, 1350000, 1350000, NULL, 100000, 1p60),
+
+	/*	 ID    a_on pd ss min_uV   max_uV  supply  sys_uA init_ip */
+	RPM_LDO(L2,      1, 1, 0, 1800000, 1800000, NULL,      0, 10000),
+	RPM_LDO(L3,      1, 1, 0, 1800000, 1800000, NULL,      0, 0),
+
+#if defined(CONFIG_SIERRA_VDDMIN)
+	/* Increase the VREG_L4 from 3.075V to 3.3V */
+    RPM_LDO(L4,      0, 1, 0, 3300000, 3300000, NULL,      0, 0),
+#else
+	RPM_LDO(L4,      0, 1, 0, 3075000, 3075000, NULL,      0, 0),
+#endif
+
+	RPM_LDO(L5,      0, 1, 0, 2850000, 2850000, NULL,      0, 0),
+
+	RPM_LDO(L6,      0, 1, 0, 1800000, 2850000, NULL,      0, 0),
+	RPM_LDO(L7,      0, 1, 0, 1850000, 1900000, "8018_s4", 0, 0),
+	RPM_LDO(L8,      0, 1, 0, 1200000, 1200000, "8018_s3", 0, 0),
+	RPM_LDO(L9,      0, 1, 1,  750000, 1225000, "8018_s5", 10000, 10000),
+	RPM_LDO(L10,     0, 1, 0, 1125000, 1125000, "8018_s5", 0, 0),
+	RPM_LDO(L11,     0, 1, 0, 1125000, 1125000, "8018_s5", 0, 0),
+	RPM_LDO(L12,     0, 1, 0, 1125000, 1125000, "8018_s5", 0, 0),
+	RPM_LDO(L13,     0, 1, 0, 1850000, 2950000, NULL,      0, 0),
+	RPM_LDO(L14,     0, 1, 0, 2850000, 2850000, NULL,      0, 0),
+
+	/*	ID    a_on pd ss		    supply */
+	RPM_VS(LVS1,    0, 1, 0,		    "8018_s3"),
+
+	/*	   ID            a_on ss min_corner  max_corner  supply */
+	RPM_CORNER(VDD_DIG_CORNER, 0, 1, RPM_VREG_CORNER_NONE,
+		RPM_VREG_CORNER_HIGH, NULL),
+};
+
+static struct rpm_regulator_init_data
+msm_rpm_regulator_init_data_50mv[] __devinitdata = {
+	/*	 ID    a_on pd ss min_uV   max_uV  supply sys_uA  freq */
+	RPM_SMPS(S1,     0, 1, 1,  500000, 1200000, NULL, 100000, 1p60),
+	RPM_SMPS(S2,     0, 1, 0, 1225000, 1300000, NULL, 0,	  1p60),
+	RPM_SMPS(S3,     1, 1, 0, 1800000, 1800000, NULL, 100000, 1p60),
+	RPM_SMPS(S4,     0, 1, 0, 2100000, 2200000, NULL, 0,	  1p60),
+	RPM_SMPS(S5,     1, 1, 0, 1350000, 1350000, NULL, 100000, 1p60),
+
+	/*	 ID    a_on pd ss min_uV   max_uV  supply  sys_uA init_ip */
+	RPM_LDO(L2,      1, 1, 0, 1800000, 1800000, NULL,      0, 10000),
+	RPM_LDO(L3,      1, 1, 0, 1800000, 1800000, NULL,      0, 0),
+
+#if defined(CONFIG_SIERRA_VDDMIN)
+	/* Increase the VREG_L4 from 3.075V to 3.3V */
+    RPM_LDO(L4,      0, 1, 0, 3300000, 3300000, NULL,      0, 0),
+#else
+	RPM_LDO(L4,      0, 1, 0, 3075000, 3075000, NULL,      0, 0),
+#endif
+
+	RPM_LDO(L5,      0, 1, 0, 2850000, 2850000, NULL,      0, 0),
+
+	RPM_LDO(L6,      0, 1, 0, 1800000, 2850000, NULL,      0, 0),
+	RPM_LDO(L7,      0, 1, 0, 1850000, 1900000, "8018_s4", 0, 0),
+	RPM_LDO(L8,      0, 1, 0, 1200000, 1200000, "8018_s3", 0, 0),
+	RPM_LDO(L9,      0, 1, 1,  750000, 1200000, "8018_s5", 10000, 10000),
+	RPM_LDO(L10,     0, 1, 0, 1100000, 1100000, "8018_s5", 0, 0),
+	RPM_LDO(L11,     0, 1, 0, 1100000, 1100000, "8018_s5", 0, 0),
+	RPM_LDO(L12,     0, 1, 0, 1100000, 1100000, "8018_s5", 0, 0),
+	RPM_LDO(L13,     0, 1, 0, 1850000, 2950000, NULL,      0, 0),
+	RPM_LDO(L14,     0, 1, 0, 2850000, 2850000, NULL,      0, 0),
+
+	/*	ID    a_on pd ss		    supply */
+	RPM_VS(LVS1,    0, 1, 0,		    "8018_s3"),
+
+	/*	   ID            a_on ss min_corner  max_corner  supply */
+	RPM_CORNER(VDD_DIG_CORNER, 0, 1, RPM_VREG_CORNER_NONE,
+		RPM_VREG_CORNER_HIGH, NULL),
+};
+
+static struct rpm_regulator_init_data
+msm_rpm_regulator_init_data_25mv[] __devinitdata = {
+	/*	 ID    a_on pd ss min_uV   max_uV  supply sys_uA  freq */
+	RPM_SMPS(S1,     0, 1, 1,  500000, 1175000, NULL, 100000, 1p60),
+	RPM_SMPS(S2,     0, 1, 0, 1225000, 1300000, NULL, 0,	  1p60),
+	RPM_SMPS(S3,     1, 1, 0, 1800000, 1800000, NULL, 100000, 1p60),
+	RPM_SMPS(S4,     0, 1, 0, 2100000, 2200000, NULL, 0,	  1p60),
+	RPM_SMPS(S5,     1, 1, 0, 1350000, 1350000, NULL, 100000, 1p60),
+
+	/*	 ID    a_on pd ss min_uV   max_uV  supply  sys_uA init_ip */
+	RPM_LDO(L2,      1, 1, 0, 1800000, 1800000, NULL,      0, 10000),
+	RPM_LDO(L3,      1, 1, 0, 1800000, 1800000, NULL,      0, 0),
+
+#if defined(CONFIG_SIERRA_VDDMIN)
+	/* Increase the VREG_L4 from 3.075V to 3.3V */
+    RPM_LDO(L4,      0, 1, 0, 3300000, 3300000, NULL,      0, 0),
+#else
+	RPM_LDO(L4,      0, 1, 0, 3075000, 3075000, NULL,      0, 0),
+#endif
+
+	RPM_LDO(L5,      0, 1, 0, 2850000, 2850000, NULL,      0, 0),
+
+	RPM_LDO(L6,      0, 1, 0, 1800000, 2850000, NULL,      0, 0),
+	RPM_LDO(L7,      0, 1, 0, 1850000, 1900000, "8018_s4", 0, 0),
+	RPM_LDO(L8,      0, 1, 0, 1200000, 1200000, "8018_s3", 0, 0),
+	RPM_LDO(L9,      0, 1, 1,  750000, 1175000, "8018_s5", 10000, 10000),
+	RPM_LDO(L10,     0, 1, 0, 1075000, 1075000, "8018_s5", 0, 0),
+	RPM_LDO(L11,     0, 1, 0, 1075000, 1075000, "8018_s5", 0, 0),
+	RPM_LDO(L12,     0, 1, 0, 1075000, 1075000, "8018_s5", 0, 0),
+	RPM_LDO(L13,     0, 1, 0, 1850000, 2950000, NULL,      0, 0),
+	RPM_LDO(L14,     0, 1, 0, 2850000, 2850000, NULL,      0, 0),
+
+	/*	ID    a_on pd ss		    supply */
+	RPM_VS(LVS1,    0, 1, 0,		    "8018_s3"),
+
+	/*	   ID            a_on ss min_corner  max_corner  supply */
+	RPM_CORNER(VDD_DIG_CORNER, 0, 1, RPM_VREG_CORNER_NONE,
+		RPM_VREG_CORNER_HIGH, NULL),
+};
+
+static struct rpm_regulator_init_data
+msm_rpm_regulator_init_data[] __devinitdata = {
+	/*	 ID    a_on pd ss min_uV   max_uV  supply sys_uA  freq */
+	RPM_SMPS(S1,     0, 1, 1,  500000, 1150000, NULL, 100000, 1p60),
 	RPM_SMPS(S2,     0, 1, 0, 1225000, 1300000, NULL, 0,	  1p60),
 	RPM_SMPS(S3,     1, 1, 0, 1800000, 1800000, NULL, 100000, 1p60),
 	RPM_SMPS(S4,     0, 1, 0, 2100000, 2200000, NULL, 0,	  1p60),
@@ -367,10 +527,10 @@ msm_rpm_regulator_init_data[] __devinitdata = {
 	RPM_LDO(L6,      0, 1, 0, 1800000, 2850000, NULL,      0, 0),
 	RPM_LDO(L7,      0, 1, 0, 1850000, 1900000, "8018_s4", 0, 0),
 	RPM_LDO(L8,      0, 1, 0, 1200000, 1200000, "8018_s3", 0, 0),
-	RPM_LDO(L9,      0, 1, 1,  750000, 1250000, "8018_s5", 10000, 10000),
-	RPM_LDO(L10,     0, 1, 0, 1150000, 1150000, "8018_s5", 0, 0),
-	RPM_LDO(L11,     0, 1, 0, 1150000, 1150000, "8018_s5", 0, 0),
-	RPM_LDO(L12,     0, 1, 0, 1150000, 1150000, "8018_s5", 0, 0),
+	RPM_LDO(L9,      0, 1, 1,  750000, 1150000, "8018_s5", 10000, 10000),
+	RPM_LDO(L10,     0, 1, 0, 1050000, 1050000, "8018_s5", 0, 0),
+	RPM_LDO(L11,     0, 1, 0, 1050000, 1050000, "8018_s5", 0, 0),
+	RPM_LDO(L12,     0, 1, 0, 1050000, 1050000, "8018_s5", 0, 0),
 	RPM_LDO(L13,     0, 1, 0, 1850000, 2950000, NULL,      0, 0),
 	RPM_LDO(L14,     0, 1, 0, 2850000, 2850000, NULL,      0, 0),
 
@@ -386,6 +546,42 @@ int msm_pm8018_regulator_pdata_len __devinitdata =
 	ARRAY_SIZE(msm_pm8018_regulator_pdata);
 
 struct rpm_regulator_platform_data
+msm_rpm_regulator_9615_pdata_100mv __devinitdata = {
+	.init_data		= msm_rpm_regulator_init_data_100mv,
+	.num_regulators		= ARRAY_SIZE(msm_rpm_regulator_init_data_100mv),
+	.version		= RPM_VREG_VERSION_9615,
+	.vreg_id_vdd_mem	= RPM_VREG_ID_PM8018_L9,
+	.vreg_id_vdd_dig	= RPM_VREG_ID_PM8018_VDD_DIG_CORNER,
+};
+
+struct rpm_regulator_platform_data
+msm_rpm_regulator_9615_pdata_75mv __devinitdata = {
+	.init_data		= msm_rpm_regulator_init_data_75mv,
+	.num_regulators		= ARRAY_SIZE(msm_rpm_regulator_init_data_75mv),
+	.version		= RPM_VREG_VERSION_9615,
+	.vreg_id_vdd_mem	= RPM_VREG_ID_PM8018_L9,
+	.vreg_id_vdd_dig	= RPM_VREG_ID_PM8018_VDD_DIG_CORNER,
+};
+
+struct rpm_regulator_platform_data
+msm_rpm_regulator_9615_pdata_50mv __devinitdata = {
+	.init_data		= msm_rpm_regulator_init_data_50mv,
+	.num_regulators		= ARRAY_SIZE(msm_rpm_regulator_init_data_50mv),
+	.version		= RPM_VREG_VERSION_9615,
+	.vreg_id_vdd_mem	= RPM_VREG_ID_PM8018_L9,
+	.vreg_id_vdd_dig	= RPM_VREG_ID_PM8018_VDD_DIG_CORNER,
+};
+
+struct rpm_regulator_platform_data
+msm_rpm_regulator_9615_pdata_25mv __devinitdata = {
+	.init_data		= msm_rpm_regulator_init_data_25mv,
+	.num_regulators		= ARRAY_SIZE(msm_rpm_regulator_init_data_25mv),
+	.version		= RPM_VREG_VERSION_9615,
+	.vreg_id_vdd_mem	= RPM_VREG_ID_PM8018_L9,
+	.vreg_id_vdd_dig	= RPM_VREG_ID_PM8018_VDD_DIG_CORNER,
+};
+
+struct rpm_regulator_platform_data
 msm_rpm_regulator_9615_pdata __devinitdata = {
 	.init_data		= msm_rpm_regulator_init_data,
 	.num_regulators		= ARRAY_SIZE(msm_rpm_regulator_init_data),
@@ -393,3 +589,4 @@ msm_rpm_regulator_9615_pdata __devinitdata = {
 	.vreg_id_vdd_mem	= RPM_VREG_ID_PM8018_L9,
 	.vreg_id_vdd_dig	= RPM_VREG_ID_PM8018_VDD_DIG_CORNER,
 };
+

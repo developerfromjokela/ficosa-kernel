@@ -81,6 +81,7 @@
 
 #ifdef CONFIG_SIERRA
 
+#define DEFAULT_VOLTAGE_VALUE	0
 /* LowPower_RESET timer timeout (in ms) */
 #define GPIO_CF3_LOW_POWER_RESET_TIMER_TOUT_MS	(100)
 
@@ -476,11 +477,41 @@ static struct msm_ssbi_platform_data msm9615_ssbi_pm8018_pdata __devinitdata = {
 	},
 };
 
-static struct platform_device msm9615_device_rpm_regulator __devinitdata = {
-	.name	= "rpm-regulator",
-	.id	= -1,
-	.dev	= {
-		.platform_data = &msm_rpm_regulator_9615_pdata,
+static struct platform_device msm9615_device_rpm_regulator[5] __devinitdata = {
+	{
+		.name	= "rpm-regulator",
+		.id	= -1,
+		.dev	= {
+			.platform_data = &msm_rpm_regulator_9615_pdata_100mv,
+		},
+	},
+	{
+		.name	= "rpm-regulator",
+		.id	= -1,
+		.dev	= {
+			.platform_data = &msm_rpm_regulator_9615_pdata_75mv,
+		},
+	},
+	{
+		.name	= "rpm-regulator",
+		.id	= -1,
+		.dev	= {
+			.platform_data = &msm_rpm_regulator_9615_pdata_50mv,
+		},
+	},
+	{
+		.name	= "rpm-regulator",
+		.id	= -1,
+		.dev	= {
+			.platform_data = &msm_rpm_regulator_9615_pdata_25mv,
+		},
+	},
+	{
+		.name	= "rpm-regulator",
+		.id	= -1,
+		.dev	= {
+			.platform_data = &msm_rpm_regulator_9615_pdata,
+		},
 	},
 };
 
@@ -1516,6 +1547,7 @@ static void __init msm9615_common_init(void)
 				msm_android_usb_device.dev.platform_data;
 	struct android_usb_platform_data *android_hsic_pdata =
 				msm_android_usb_hsic_device.dev.platform_data;
+	int8_t voltvalue = DEFAULT_VOLTAGE_VALUE;
 
 	msm9615_device_init();
 
@@ -1526,7 +1558,13 @@ static void __init msm9615_common_init(void)
 	msm9615_init_gpiomux();
 	msm9615_i2c_init();
 	regulator_suppress_info_printing();
-	platform_device_register(&msm9615_device_rpm_regulator);
+
+	voltvalue = bsgetvoltagevalue();
+	if(voltvalue == -1) {
+		voltvalue = DEFAULT_VOLTAGE_VALUE;
+	}
+	platform_device_register(&msm9615_device_rpm_regulator[voltvalue]);
+
 	msm_xo_init();
 	msm_clock_init(&msm9615_clock_init_data);
 	msm9615_init_buses();

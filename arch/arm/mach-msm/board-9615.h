@@ -65,7 +65,23 @@ extern struct pm8xxx_regulator_platform_data
 extern int msm_pm8018_regulator_pdata_len   __devinitdata;
 
 extern struct rpm_regulator_platform_data
+    msm_rpm_regulator_9615_pdata_100mv __devinitdata;
+
+extern struct rpm_regulator_platform_data
+    msm_rpm_regulator_9615_pdata_75mv __devinitdata;
+
+extern struct rpm_regulator_platform_data
+    msm_rpm_regulator_9615_pdata_50mv __devinitdata;
+
+extern struct rpm_regulator_platform_data
+    msm_rpm_regulator_9615_pdata_25mv __devinitdata;
+
+extern struct rpm_regulator_platform_data
     msm_rpm_regulator_9615_pdata __devinitdata;
+
+
+
+
 
 #define GPIO_VREG_ID_EXT_2P95V  (0x00)
 

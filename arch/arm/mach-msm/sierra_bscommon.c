@@ -90,8 +90,7 @@ EXPORT_SYMBOL(bsreadboottoappflag);
  * Notes:
  *
  ************/
-enum bshwtype bsgethwtype(
-  void)
+enum bshwtype bsgethwtype(void)
 {
   if (bshwconfigread == false)
   {
@@ -118,8 +117,7 @@ EXPORT_SYMBOL(bsgethwtype);
  * Notes:
  *
  ************/
-uint8_t bsgethwrev(
-  void)
+uint8_t bsgethwrev(void)
 {
   if (bshwconfigread == false)
   {
@@ -155,8 +153,7 @@ EXPORT_SYMBOL(bsgethwrev);
  *
  *
  ************/
-uint32_t bsgetmanufacturingcode(
-  void)
+uint32_t bsgetmanufacturingcode(void)
 {
   if (bshwconfigread == false)
   {
@@ -185,8 +182,7 @@ EXPORT_SYMBOL(bsgetmanufacturingcode);
  *           checks to a central location.
  *
  ************/
-bool bssupport(
-  enum bsfeature feature)
+bool bssupport(enum bsfeature feature)
 {
   bool supported = false;
   enum bshwtype hwtype;
@@ -995,3 +991,39 @@ int8_t bsgetriowner(void)
   }
 }
 EXPORT_SYMBOL(bsgetriowner);
+
+/************
+ *
+ * Name:     bsgetvoltagevalue()
+ *
+ * Purpose:  Provide to get LDO9/10/11/12 voltage control value from nv.
+ *
+ * Parms:    none
+ *
+ * Return:   voltage control value
+ *
+ * Abort:    none
+ *
+ * Notes:
+ *
+ ************/
+int8_t bsgetvoltagevalue(void)
+{
+  struct bccoworkmsg *mp = (struct bccoworkmsg *)BS_COWORK_MSG_START;
+  int8_t ret;
+
+  if (bscheckcoworkmsgmsk() == true)
+  {
+    pr_info("%s:mp->bcvoltagevalue=%d", __func__, mp->bcvoltagevalue);
+    ret = mp->bcvoltagevalue;
+  }
+  else
+  {
+    pr_err("Read Cooperative mode message failed.");
+    ret = -1;
+  }
+
+  return ret;
+}
+EXPORT_SYMBOL(bsgetvoltagevalue);
+

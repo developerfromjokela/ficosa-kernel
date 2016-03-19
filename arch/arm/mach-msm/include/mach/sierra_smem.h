@@ -201,8 +201,10 @@ struct __packed bccoworkmsg
   uint8_t  bcsleepind;       /* Sleep inidcation function */
   uint8_t  bcresettype;      /* reset type */
   uint32_t bcgpioflag_ext;   /* Extension of External GPIO owner flags (bits 16-47) */
-  uint8_t  bcreserved_u8[1]; /* The unused memory for uint 8 */
-  uint32_t bcreserved[11];   /* The unused memory */
+  uint32_t bchsicfun;        /* HSIC function */
+  uint32_t bcdiagipaddr[3];  /* DIAG IP ADDRESS */
+  uint8_t  bcvoltagevalue;   /* LDO9/10/11/12 voltage control value*/
+  uint32_t bcreserved[7];   /* The unused memory */
   uint32_t bcendmarker;      /* indicates end of structure */
 };
 
