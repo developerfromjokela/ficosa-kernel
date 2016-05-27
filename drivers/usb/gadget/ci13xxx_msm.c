@@ -132,8 +132,9 @@ static void ci13xxx_msm_set_fpr_flag(struct ci13xxx *udc)
 static irqreturn_t ci13xxx_msm_resume_irq(int irq, void *data)
 {
 	struct ci13xxx *udc = _udc;
+	struct msm_otg *otg = container_of(udc->transceiver, struct msm_otg, phy);
 
-	if (udc->transceiver && udc->vbus_active && udc->suspended)
+	if (udc->transceiver && udc->vbus_active && udc->suspended && atomic_read(&otg->in_lpm))
 		usb_phy_set_suspend(udc->transceiver, 0);
 	else if (!udc->suspended)
 		ci13xxx_msm_resume();
