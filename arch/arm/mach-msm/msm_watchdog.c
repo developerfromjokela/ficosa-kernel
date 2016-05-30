@@ -76,6 +76,16 @@ static int wdog_enable_set(const char *val, struct kernel_param *kp);
 module_param_call(runtime_disable, wdog_enable_set, param_get_int,
 			&runtime_disable, 0644);
 
+static int runtime_disable_pet = 0;
+static int wdog_enable_set_pet(const char *val, struct kernel_param *kp);
+module_param_call(runtime_disable_pet, wdog_enable_set_pet, param_get_int,
+			&runtime_disable_pet, 0644);
+
+
+static int wdog_barktime_set(const char *val, struct kernel_param *kp);
+module_param_call(bark_time, wdog_barktime_set, param_get_int,
+			&bark_time, 0644);
+
 /*
  * On the kernel command line specify msm_watchdog.appsbark=1 to handle
  * watchdog barks in Linux. By default barks are processed by the secure side.
@@ -102,6 +112,37 @@ static void pet_watchdog_work(struct work_struct *work);
 static void init_watchdog_work(struct work_struct *work);
 static DECLARE_DELAYED_WORK(dogwork_struct, pet_watchdog_work);
 static DECLARE_WORK(init_dogwork_struct, init_watchdog_work);
+
+static int wdog_enable_set_pet(const char *val, struct kernel_param *kp)
+{
+	param_set_int(val, kp);
+	printk(KERN_INFO "%s: runtime_disable_pet: %d\n", __func__, runtime_disable_pet);
+
+	return 0;
+}
+
+static int wdog_barktime_set(const char *val, struct kernel_param *kp)
+{
+	u64 timeout;
+
+	param_set_int(val, kp);
+	printk(KERN_INFO "%s: set bark_time: %d\n", __func__, bark_time);
+
+	__raw_writel(1, msm_tmr0_base + WDT0_RST);
+	__raw_writel(0, msm_tmr0_base + WDT0_EN);
+	mb();
+
+	timeout = (bark_time * WDT_HZ)/1000;
+	__raw_writel(timeout, msm_tmr0_base + WDT0_BARK_TIME);
+	__raw_writel(timeout + 3*WDT_HZ, msm_tmr0_base + WDT0_BITE_TIME);
+	mb();
+
+	__raw_writel(1, msm_tmr0_base + WDT0_EN);
+	__raw_writel(1, msm_tmr0_base + WDT0_RST);
+	mb();
+
+	return 0;
+}
 
 /* Called from the FIQ bark handler */
 void msm_wdog_bark_fin(void)
@@ -227,6 +268,9 @@ void pet_watchdog(void)
 	unsigned long long bark_time_ns = bark_time * 1000000ULL;
 
 	if (!enable)
+		return;
+
+	if (runtime_disable_pet == 1)
 		return;
 
 	slack = __raw_readl(msm_tmr0_base + WDT0_STS) >> 3;
