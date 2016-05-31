@@ -1547,7 +1547,9 @@ static void __init msm9615_common_init(void)
 				msm_android_usb_device.dev.platform_data;
 	struct android_usb_platform_data *android_hsic_pdata =
 				msm_android_usb_hsic_device.dev.platform_data;
+#ifndef CONFIG_MSM_SWI_QEMU
 	int8_t voltvalue = DEFAULT_VOLTAGE_VALUE;
+#endif /* CONFIG_MSM_SWI_QEMU */
 
 	msm9615_device_init();
 

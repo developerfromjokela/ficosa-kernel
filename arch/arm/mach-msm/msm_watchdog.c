@@ -128,6 +128,10 @@ static int wdog_barktime_set(const char *val, struct kernel_param *kp)
 	param_set_int(val, kp);
 	printk(KERN_INFO "%s: set bark_time: %d\n", __func__, bark_time);
 
+#ifdef CONFIG_MSM_SWI_QEMU
+	if( NULL == msm_tmr0_base )
+		return 0;
+#endif // CONFIG_MSM_SWI_QEMU
 	__raw_writel(1, msm_tmr0_base + WDT0_RST);
 	__raw_writel(0, msm_tmr0_base + WDT0_EN);
 	mb();
@@ -157,6 +161,10 @@ static int msm_watchdog_suspend(struct device *dev)
 	if (!enable)
 		return 0;
 
+#ifdef CONFIG_MSM_SWI_QEMU
+	if( NULL == msm_tmr0_base )
+		return 0;
+#endif // CONFIG_MSM_SWI_QEMU
 	__raw_writel(1, msm_tmr0_base + WDT0_RST);
 	__raw_writel(0, msm_tmr0_base + WDT0_EN);
 	mb();
@@ -168,6 +176,10 @@ static int msm_watchdog_resume(struct device *dev)
 	if (!enable)
 		return 0;
 
+#ifdef CONFIG_MSM_SWI_QEMU
+	if( NULL == msm_tmr0_base )
+		return 0;
+#endif // CONFIG_MSM_SWI_QEMU
 	__raw_writel(1, msm_tmr0_base + WDT0_EN);
 	__raw_writel(1, msm_tmr0_base + WDT0_RST);
 	mb();
@@ -177,6 +189,10 @@ static int msm_watchdog_resume(struct device *dev)
 static int panic_wdog_handler(struct notifier_block *this,
 			      unsigned long event, void *ptr)
 {
+#ifdef CONFIG_MSM_SWI_QEMU
+	if( NULL == msm_tmr0_base )
+		return 0;
+#endif // CONFIG_MSM_SWI_QEMU
 	if (panic_timeout == 0) {
 		__raw_writel(0, msm_tmr0_base + WDT0_EN);
 		mb();
@@ -203,6 +219,10 @@ static void wdog_disable_work(struct work_struct *work)
 {
 	struct wdog_disable_work_data *work_data =
 		container_of(work, struct wdog_disable_work_data, work);
+#ifdef CONFIG_MSM_SWI_QEMU
+	if( NULL == msm_tmr0_base )
+		return 0;
+#endif // CONFIG_MSM_SWI_QEMU
 	__raw_writel(0, msm_tmr0_base + WDT0_EN);
 	mb();
 	if (has_vic) {
@@ -273,6 +293,10 @@ void pet_watchdog(void)
 	if (runtime_disable_pet == 1)
 		return;
 
+#ifdef CONFIG_MSM_SWI_QEMU
+	if( NULL == msm_tmr0_base )
+		return;
+#endif // CONFIG_MSM_SWI_QEMU
 	slack = __raw_readl(msm_tmr0_base + WDT0_STS) >> 3;
 	slack = ((bark_time*WDT_HZ)/1000) - slack;
 	if (slack < min_slack_ticks)
@@ -296,6 +320,10 @@ static void pet_watchdog_work(struct work_struct *work)
 static int msm_watchdog_remove(struct platform_device *pdev)
 {
 	if (enable) {
+#ifdef CONFIG_MSM_SWI_QEMU
+		if( NULL == msm_tmr0_base )
+			return 0;
+#endif // CONFIG_MSM_SWI_QEMU
 		__raw_writel(0, msm_tmr0_base + WDT0_EN);
 		mb();
 		if (has_vic) {
@@ -395,6 +423,10 @@ static void init_watchdog_work(struct work_struct *work)
 	void *stack;
 	int ret;
 
+#ifdef CONFIG_MSM_SWI_QEMU
+	if( NULL == msm_tmr0_base )
+		return;
+#endif // CONFIG_MSM_SWI_QEMU
 	if (has_vic) {
 		ret = request_irq(WDT0_ACCSCSSNBARK_INT, wdog_bark_handler, 0,
 				  "apps_wdog_bark", NULL);
@@ -460,6 +492,10 @@ static int msm_watchdog_probe(struct platform_device *pdev)
 		return -ENODEV;
 	}
 
+#ifdef CONFIG_MSM_SWI_QEMU
+	if( NULL == msm_tmr0_base )
+		return 0;
+#endif // CONFIG_MSM_SWI_QEMU
 	bark_time = pdata->bark_time;
 	has_vic = pdata->has_vic;
 	if (!pdata->has_secure) {
