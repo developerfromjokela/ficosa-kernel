@@ -1161,7 +1161,7 @@ static int msm_nand_read_oob(struct mtd_info *mtd, loff_t from_in,
 
 		mb();
 		{
-		    msm_nand_bus_vote_set(chip, 1);
+			msm_nand_bus_vote_set(chip, 1);
 		    /* msm_dmov_exec_cmd may return one of the standard errors
 		       (most likely EIO), or 0 if everything is OK. */
 		    unsigned int addr = 0;
