@@ -30,6 +30,7 @@
 #include <asm/cacheflush.h>
 #include <mach/scm.h>
 #include <mach/socinfo.h>
+#include <mach/restart.h>
 #include "msm_watchdog.h"
 #include "timer.h"
 
@@ -85,6 +86,11 @@ module_param_call(runtime_disable_pet, wdog_enable_set_pet, param_get_int,
 static int wdog_barktime_set(const char *val, struct kernel_param *kp);
 module_param_call(bark_time, wdog_barktime_set, param_get_int,
 			&bark_time, 0644);
+
+volatile static int bark_poweroff_enable = 0;
+static int wdog_bark_poweroff_set(const char *val, struct kernel_param *kp);
+module_param_call(bark_poweroff_enable, wdog_bark_poweroff_set, param_get_int,
+			&bark_poweroff_enable, 0644);
 
 /*
  * On the kernel command line specify msm_watchdog.appsbark=1 to handle
@@ -148,12 +154,32 @@ static int wdog_barktime_set(const char *val, struct kernel_param *kp)
 	return 0;
 }
 
+static int wdog_bark_poweroff_set(const char *val, struct kernel_param *kp)
+{
+	param_set_int(val, kp);
+	printk(KERN_INFO "%s: %d\n", __func__, runtime_disable_pet);
+
+	return 0;
+}
+
+inline static void wdog_bark_action(void)
+{
+	if (bark_poweroff_enable)
+	{
+		pr_crit("Apps Watchdog bark received, shutdown device \n");
+		msm_power_off();
+	}
+	else
+	{
+		panic("Apps Watchdog Bark received, reset device \n");
+	}
+}
+
 /* Called from the FIQ bark handler */
 void msm_wdog_bark_fin(void)
 {
 	flush_cache_all();
-	pr_crit("\nApps Watchdog bark received - Calling Panic\n");
-	panic("Apps Watchdog Bark received\n");
+	wdog_bark_action();
 }
 
 static int msm_watchdog_suspend(struct device *dev)
@@ -374,7 +400,7 @@ static irqreturn_t wdog_bark_handler(int irq, void *dev_id)
 		msm_watchdog_resume(NULL);
 	}
 
-	panic("Apps watchdog bark received!");
+	wdog_bark_action();
 	return IRQ_HANDLED;
 }
 

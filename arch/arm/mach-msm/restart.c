@@ -136,11 +136,13 @@ static void __msm_power_off(int lower_pshold)
 	return;
 }
 
-static void msm_power_off(void)
+void msm_power_off(void)
 {
 	/* MSM initiated power off, lower ps_hold */
 	__msm_power_off(1);
 }
+
+EXPORT_SYMBOL(msm_power_off);
 
 static void cpu_power_off(void *data)
 {
