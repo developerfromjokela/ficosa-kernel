@@ -2440,10 +2440,17 @@ static void msm_chg_detect_work(struct work_struct *w)
 				break;
 			}
 
+/* SWISTART */
+#ifdef CONFIG_SIERRA_USB_OTG
+			/* force to sdp charger*/
+			motg->chg_type = USB_SDP_CHARGER;
+#else
 			if (line_state) /* DP > VLGC or/and DM > VLGC */
 				motg->chg_type = USB_PROPRIETARY_CHARGER;
 			else
 				motg->chg_type = USB_SDP_CHARGER;
+#endif
+/*SWISTOP*/
 
 			motg->chg_state = USB_CHG_STATE_DETECTED;
 			delay = 0;
