@@ -970,6 +970,13 @@ static int msm_otg_suspend(struct msm_otg *motg)
 		motg->caps & ALLOW_LPM_ON_DEV_SUSPEND;
 	dcp = motg->chg_type == USB_DCP_CHARGER;
 
+	/* charging detection in progress due to cable plug-in */
+	if (test_bit(B_SESS_VLD, &motg->inputs) && !device_bus_suspend &&
+		!dcp) {
+		enable_irq(motg->irq);
+		return -EBUSY;
+	}
+
 	/*
 	 * Chipidea 45-nm PHY suspend sequence:
 	 *
@@ -3804,12 +3811,12 @@ static ssize_t show_chg_type(struct device *dev, struct device_attribute *attr,
 {
 	struct msm_otg *motg = dev_get_drvdata(dev);
 	int n = 0;
-	
+
 	if (attr == NULL || buf == NULL) {
 		dev_err(dev, "[%s] EINVAL\n", __func__);
 		return 0;
 	}
-	
+
 	n = scnprintf(buf, PAGE_SIZE, "%s\n", chg_to_string(motg->chg_type));
 
 	return n;
@@ -3823,12 +3830,12 @@ static ssize_t show_otg_state(struct device *dev, struct device_attribute *attr,
 	struct msm_otg *motg = dev_get_drvdata(dev);
 	struct usb_phy *phy = &motg->phy;
 	int n = 0;
-	
+
 	if (attr == NULL || buf == NULL) {
 		dev_err(dev, "[%s] EINVAL\n", __func__);
 		return 0;
 	}
-	
+
 	n = scnprintf(buf, PAGE_SIZE, "%s\n", otg_state_string(phy->state));
 
 	return n;
