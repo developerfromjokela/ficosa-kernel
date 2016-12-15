@@ -431,20 +431,21 @@ static int wm8944_unmute(struct snd_soc_codec *codec)
 {
 	u16 i,volume;
 	struct wm8944_priv *wm8944 = snd_soc_codec_get_drvdata(codec);
-	u16 mute_dac_reg = snd_soc_read(codec, WM8944_DACVOL) & 0xFEFF;
-	u16 mute_adcall_reg = snd_soc_read(codec, WM8944_ADCCTL1) & 0xFEFF;
-	u16 mute_inpga_reg = snd_soc_read(codec, WM8944_INPUTPGAGAINCTL) & 0xFFBF;
+	u16 mute_dac_reg = snd_soc_read(codec, WM8944_DACVOL) & (~WM8944_DAC_MUTE_MASK);
+	u16 mute_spk_reg = snd_soc_read(codec, WM8944_SPEAKVOL) & (~WM8944_SPK_PGA_MUTE_MASK);
+	u16 mute_adcall_reg = snd_soc_read(codec, WM8944_ADCCTL1) & (~WM8944_ADC_MUTE_ALL_MASK);
+	u16 mute_inpga_reg = snd_soc_read(codec, WM8944_INPUTPGAGAINCTL) & (~WM8944_INPGA_MUTE_MASK);
 
 	dev_dbg(codec->dev, " %s unmute +++ \n", __func__);
 
 	/*  Set DAC mute  and  DAC volume 0 */
-	snd_soc_write(codec, WM8944_DACVOL, 0x0100);
+	snd_soc_write(codec, WM8944_DACVOL, WM8944_DAC_MUTE);
 	snd_soc_update_bits(codec, WM8944_POWER2,
 				    WM8944_SPK_MIX_MUTE_MASK,
 				    0);
 
 	/* Unmute Speak PGA and set volume as -57dB */
-	snd_soc_write(codec, WM8944_SPEAKVOL, 0x40);
+	snd_soc_write(codec, WM8944_SPEAKVOL, WM8944_SPK_PGA_MUTE);
 
 	/* Unmute SPKP and SPKN */
 	dev_dbg(codec->dev, " %s unmute spk_mix,spk vol,dac \n", __func__);
@@ -458,14 +459,21 @@ static int wm8944_unmute(struct snd_soc_codec *codec)
 	snd_soc_write(codec, WM8944_ADCCTL1, mute_adcall_reg);
 	snd_soc_write(codec, WM8944_INPUTPGAGAINCTL, mute_inpga_reg);
 
-	/* Increase speaker volume from  -12dB to 0dB, step 1 */
-	for(i=1,volume =0x2D; i<13;i++)
+	if(mute_spk_reg <= 0x2D)
 	{
-		snd_soc_write(codec, WM8944_SPEAKVOL, volume + i);
+		snd_soc_write(codec, WM8944_SPEAKVOL, mute_spk_reg);
+	}
+	else
+	{
+		/* Increase speaker volume from -12dB, step 1 */
+		for(i = 1, volume = 0x2D; i <= (mute_spk_reg - 0x2D); i++)
+		{
+			snd_soc_write(codec, WM8944_SPEAKVOL, volume + i);
+		}
 	}
 
-	/* Unmute DAC ,DAC volume set as 0dB */
-	snd_soc_write(codec, WM8944_DACVOL, 0x00C0);
+	/* Unmute DAC, DAC volume set */
+	snd_soc_write(codec, WM8944_DACVOL, mute_dac_reg);
 	wm8944->codec_initializing = 0;
 
 	dev_dbg(codec->dev, " %s unmute --- \n", __func__);
@@ -640,9 +648,10 @@ static void vmid_reference(struct snd_soc_codec *codec)
 
 static void power_off_mute_seq(struct snd_soc_codec *codec)
 {
-	u16 mute_dac_reg = snd_soc_read(codec, WM8944_DACVOL) & 0xFEFF;
-	u16 mute_adcall_reg = snd_soc_read(codec, WM8944_ADCCTL1) & 0xFEFF;
-	u16 mute_inpga_reg = snd_soc_read(codec, WM8944_INPUTPGAGAINCTL) & 0xFFBF;
+	u16 mute_dac_reg = snd_soc_read(codec, WM8944_DACVOL) & (~WM8944_DAC_MUTE_MASK);
+	u16 mute_spk_reg = snd_soc_read(codec, WM8944_SPEAKVOL) & (~WM8944_SPK_PGA_MUTE_MASK);
+	u16 mute_adcall_reg = snd_soc_read(codec, WM8944_ADCCTL1) & (~WM8944_ADC_MUTE_ALL_MASK);
+	u16 mute_inpga_reg = snd_soc_read(codec, WM8944_INPUTPGAGAINCTL) & (~WM8944_INPGA_MUTE_MASK);
 	int ret;
 	u16 i, volume;
 
@@ -652,19 +661,22 @@ static void power_off_mute_seq(struct snd_soc_codec *codec)
 	mute_adcall_reg |= WM8944_ADC_MUTE_ALL;
 	mute_inpga_reg |= WM8944_INPGA_MUTE;
 
-	/* Decrease the volume from 0dB to -12dB ,step 1 */
-	for(i=1,volume=0x39; i<13; i++)
+	/* Decrease the volume to -12dB ,step 1 */
+	if(mute_spk_reg > 0x2D)
 	{
-		snd_soc_write(codec, WM8944_SPEAKVOL, volume-i);
+		for(i = 1, volume = mute_spk_reg; i <= (mute_spk_reg - 0x2D); i++)
+		{
+			snd_soc_write(codec, WM8944_SPEAKVOL, volume - i);
+		}
 	}
 
 	/* Set DAC mute and volume as 0 - mute */
-	snd_soc_write(codec, WM8944_DACVOL, 0x0100);
+	snd_soc_write(codec, WM8944_DACVOL, WM8944_DAC_MUTE);
 	snd_soc_write(codec, WM8944_ADCCTL1, mute_adcall_reg);
 	snd_soc_write(codec, WM8944_INPUTPGAGAINCTL, mute_inpga_reg);
 
 	/* Mute spk_pga and set volume as -57dB */
-	snd_soc_write(codec, WM8944_SPEAKVOL, 0x40);
+	snd_soc_write(codec, WM8944_SPEAKVOL, WM8944_SPK_PGA_MUTE);
 
 	dev_dbg(codec->dev, "%s mute  --- \n", __func__);
 
@@ -1210,9 +1222,9 @@ static int wm8944_mute(struct snd_soc_dai *dai, int mute)
 	struct snd_soc_codec *codec = dai->codec;
 	struct wm8944_priv *wm8944 = snd_soc_codec_get_drvdata(codec);
 
-	u16 mute_dac_reg = snd_soc_read(codec, WM8944_DACVOL) & 0xFEFF;
-	u16 mute_adcall_reg = snd_soc_read(codec, WM8944_ADCCTL1) & 0xFEFF;
-	u16 mute_inpga_reg = snd_soc_read(codec, WM8944_INPUTPGAGAINCTL) & 0xFFBF;
+	u16 mute_dac_reg = snd_soc_read(codec, WM8944_DACVOL) & (~WM8944_DAC_MUTE_MASK);
+	u16 mute_adcall_reg = snd_soc_read(codec, WM8944_ADCCTL1) & (~WM8944_ADC_MUTE_ALL_MASK);
+	u16 mute_inpga_reg = snd_soc_read(codec, WM8944_INPUTPGAGAINCTL) & (~WM8944_INPGA_MUTE_MASK);
 	int ret;
 
 	dev_dbg(dai->codec->dev, "%s mute=%d\n", __func__, mute);
